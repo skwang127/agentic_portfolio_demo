@@ -7,8 +7,8 @@ Course project for **MGT 8803 AI for Finance** (Georgia Tech).
 ## Quick start
 
 ```bash
-git clone https://github.com/<your-username>/agentic_portfolio_live_demo.git
-cd agentic_portfolio_live_demo
+git clone https://github.com/skwang127/agentic_portfolio_demo.git
+cd agentic_portfolio_demo
 python3 server.py
 ```
 
@@ -40,7 +40,7 @@ Requirements: Python 3.9+ and a modern browser. No pip installs, API keys or int
 ## Project structure
 
 ```
-agentic_portfolio_live_demo/
+agentic_portfolio_demo/
 ├── server.py                            # Backend: HTTP server, trigger rules, agent state machine (standard library only)
 ├── index.html, app.js                   # Analyst dashboard, investigation page, report, Agent Control Room
 ├── demo.html, demo.js                   # Side-by-side demo stage (analyst pane + agents pane)
