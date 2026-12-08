@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>Northstar | Portfolio Intelligence</title>
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark"><span class="brand-spark">✦</span></span><div><strong>NORTHSTAR</strong><small>PORTFOLIO INTELLIGENCE</small></div></div>
+    <div class="side-section-label">WORKSPACE</div>
+    <nav class="nav" aria-label="Application views">
+      <button type="button" class="nav-item active" data-view="dashboard"><span class="nav-icon">▦</span> Portfolio dashboard</button>
+      <button type="button" class="nav-item" data-view="case"><span class="nav-icon">◎</span> Investigation <span class="nav-badge is-hidden" id="navCaseBadge">1</span></button>
+      <button type="button" class="nav-item" data-view="control"><span class="nav-icon">⟡</span> Agent control room <span class="nav-live"></span></button>
+    </nav>
+    <div class="side-section-label side-section-later">OPEN CASE</div>
+    <div class="side-case" id="sideCase"><div class="side-case-blank">No open alerts</div><span class="side-case-hint">Monitoring all 10 holdings.</span></div>
+    <div class="sidebar-bottom">
+      <div class="mode-label"><span class="mode-dot"></span> MONITORING ACTIVE</div>
+      <p>Advisory mode · no order routing<br/><span id="sideRefresh">Refreshing…</span></p>
+      <div class="sidebar-version">Northstar Growth Portfolio</div>
+    </div>
+  </aside>
+
+  <div class="app-body">
+    <header class="topbar">
+      <div class="breadcrumbs"><span>Asset management</span><span class="slash">/</span><b id="breadView">Portfolio dashboard</b></div>
+      <div class="top-right"><span class="live-indicator"><span></span> MARKET DATA <b id="connectionText">CONNECTING</b></span><span class="top-separator"></span><span class="top-mini" id="topClock">—</span>
+        <label class="ccy-picker"><span>Currency</span><select id="currencySelect"></select></label></div>
+    </header>
+
+    <main class="content" id="mainArea">
+      <!-- ============================ DASHBOARD ============================ -->
+      <section id="dashboardView" class="screen">
+        <div class="screen-heading"><div><div class="kicker"><span class="kicker-line"></span> PORTFOLIO DASHBOARD</div><h1>Northstar Growth Portfolio</h1><p id="pfSub">Loading portfolio…</p></div></div>
+
+        <div id="alertBanner" class="alert-card card is-hidden"></div>
+
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <div class="dash-row two">
+          <div class="card pad"><div class="card-header"><div><span class="overline">PERFORMANCE</span><h2>Returns vs <span id="benchName">benchmark</span></h2></div></div>
+            <div class="holdings-scroll"><table class="holdings-table compact"><thead><tr><th>Period</th><th>From</th><th class="num">Portfolio</th><th class="num">Benchmark</th><th class="num">Relative</th></tr></thead><tbody id="returnsBody"></tbody></table></div>
+            <p class="pf-foot" id="cashFlowNote"></p>
+          </div>
+          <div class="card pad"><div class="card-header"><div><span class="overline">RISK & CONCENTRATION</span><h2>Exposure and limits</h2></div><span class="small-outline" id="breachPill">0 breaches</span></div>
+            <div class="risk-grid" id="riskGrid"></div>
+          </div>
+        </div>
+
+        <div class="pf-charts">
+          <div class="card pad"><div class="pf-panel-head"><b>Holdings allocation</b><small>Share of net asset value</small></div>
+            <div class="donut-wrap"><svg id="donut" viewBox="0 0 220 220" role="img" aria-label="Holdings allocation donut chart"></svg><div class="donut-center"><small>NAV</small><strong id="donutTotal">—</strong></div></div>
+            <ul class="donut-legend" id="donutLegend"></ul>
+          </div>
+          <div class="card pad"><div class="pf-panel-head"><b>Cumulative profit since inception</b><small><span class="rb-key"></span> Quarterly rebalancing · hover for profit earned since each one</small></div>
+            <div class="line-wrap" id="lineWrap"><svg id="profitLine" role="img" aria-label="Cumulative profit line chart with rebalancing dates"></svg><div class="viz-tip" id="vizTip" hidden></div></div>
+            <details class="rb-details"><summary>Profit earned in each rebalancing period (table)</summary><div class="holdings-scroll"><table class="holdings-table rb-table"><thead><tr><th>Rebalanced</th><th>Until</th><th class="num">Profit earned since</th><th class="num">Realized gain</th><th class="num">Trading cost</th><th class="num">Cost (bps)</th></tr></thead><tbody id="rbBody"></tbody></table></div></details>
+          </div>
+        </div>
+
+        <div class="dash-row two">
+          <div class="card pad"><div class="card-header"><div><span class="overline">ALLOCATION VS POLICY</span><h2>Sector weights</h2></div><span class="small-outline">Weight · target · limit</span></div><div id="sectorList" class="sector-list"></div></div>
+          <div class="card pad"><div class="card-header"><div><span class="overline">OUTSTANDING</span><h2>Review items</h2></div></div><ul id="reviewItems" class="review-items"></ul></div>
+        </div>
+
+        <div class="card pad holdings-card">
+          <div class="card-header"><div><span class="overline">HOLDINGS</span><h2>10 positions · <span id="holdingsNav">—</span></h2></div><span class="small-outline">Select a holding for detail</span></div>
+          <div class="holdings-scroll"><table class="holdings-table wide"><thead><tr><th>Ticker</th><th>Company</th><th class="num">Quantity</th><th class="num">Last price</th><th class="num">Day</th><th class="num">Market value</th><th class="num">Weight</th><th class="num">Target</th><th class="num">Cost basis</th><th class="num">Unrealized P&amp;L</th><th class="num">Return</th><th>Alert</th></tr></thead><tbody id="holdingsBody"><tr><td colspan="12" class="empty-cell">Loading…</td></tr></tbody>
+          <tfoot id="holdingsFoot"></tfoot></table></div>
+        </div>
+
+        <div class="dash-row two">
+          <div class="card pad"><div class="card-header"><div><span class="overline">ACTIVITY</span><h2>Recent transactions</h2></div><span class="small-outline" id="costPill">—</span></div>
+            <div class="holdings-scroll"><table class="holdings-table compact"><thead><tr><th>Date</th><th>Type</th><th>Ticker</th><th class="num">Shares</th><th class="num">Price</th><th class="num">Value</th><th class="num">Cost</th></tr></thead><tbody id="txBody"></tbody></table></div></div>
+          <div class="card pad"><div class="card-header"><div><span class="overline">CASE HISTORY</span><h2>Recent investigations</h2></div></div><div id="caseHistory" class="case-history"></div></div>
+        </div>
+      </section>
+
+      <!-- ============================ INVESTIGATION ============================ -->
+      <section id="caseView" class="screen is-hidden">
+        <div class="screen-heading"><div><div class="kicker"><span class="kicker-line"></span> INVESTIGATION</div><h1 id="caseHeading">No open investigation</h1><p id="caseSubheading">Alerts open here when a monitoring rule fires.</p></div><div class="heading-actions"><button class="button button-primary is-hidden" id="openReportTop">Open one-page report →</button></div></div>
+        <div id="caseEmpty" class="card empty-control"><span class="large-abstract-icon">◎</span><h2>No open investigation</h2><p>When a holding crosses a monitoring rule, the case and its findings appear here.</p><button class="button button-ghost" data-view="dashboard">Back to dashboard</button></div>
+        <div id="caseLive" class="is-hidden">
+          <div class="event-banner card"><div class="event-banner-main"><div class="event-tag"><span class="pulse-point"></span> <span id="caseStatusTag">INVESTIGATING</span> <span class="event-id" id="eventID"></span></div><h2 id="eventTitle">—</h2><p id="eventSubtitle">—</p></div><div class="event-return"><span id="eventPnl">—</span><small>P&amp;L IMPACT</small></div></div>
+          <div class="metrics-grid" id="caseMetrics"></div>
+          <div class="card pad" style="margin-top:15px"><div class="card-header"><div><span class="overline">PORTFOLIO IMPACT</span><h2>Affected holdings</h2></div><span class="small-outline" id="impactNote">Awaiting exposure check</span></div>
+            <div class="holdings-scroll"><table class="holdings-table"><thead><tr><th>Ticker</th><th>Company</th><th class="num">Move</th><th class="num">P&amp;L change</th><th class="num">Weight before</th><th class="num">Weight now</th><th class="num">Target</th><th class="num">Limit</th><th>Status</th></tr></thead><tbody id="impactBody"></tbody></table></div></div>
+          <div class="dashboard-grid">
+            <div class="card investigation-card"><div class="card-header"><div><span class="overline">CASE PROGRESS</span><h2 id="stageHeadline">—</h2></div><span class="status-badge status-blue" id="stageBadge">INVESTIGATING</span></div>
+              <div class="phase-progress"><div class="phase-line"><div id="phaseFill" class="phase-fill"></div></div><div class="phase-labels"><span>ALERT</span><span>INVESTIGATE</span><span>ASSESS</span><span>ADVISE</span><span>REVIEW</span></div></div>
+              <div id="narrativePanel" class="narrative-panel"></div>
+              <div class="investigation-footer"><span class="stage-helper" id="stageHelper"></span></div>
+            </div>
+            <div class="card insight-card"><div class="card-header"><div><span class="overline">CURRENT FINDINGS</span><h2>What we know so far</h2></div></div><div id="insightsPanel"></div></div>
+          </div>
+          <div class="card pad is-hidden" id="caseWorkspace" style="margin-top:15px"></div>
+          <div class="dashboard-grid lower-grid"><div class="card timeline-card"><div class="card-header"><div><span class="overline">CASE ACTIVITY</span><h2>Timeline</h2></div><span class="small-outline" id="activityCount">0 updates</span></div><div id="analystTimeline" class="analyst-timeline"></div></div><div class="card memo-card"><div class="card-header"><div><span class="overline">ADVISORY</span><h2>One-page report</h2></div><span class="small-outline">Advisory only</span></div><div id="memoPanel"></div></div></div>
+        </div>
+      </section>
+
+      <!-- ============================ CONTROL ROOM ============================ -->
+      <section id="controlView" class="screen is-hidden">
+        <div class="screen-heading"><div><div class="kicker"><span class="kicker-line"></span> AGENT CONTROL ROOM · PRESENTER</div><h1>Inside the investigation.</h1><p>Inject market events, step the agents, and inspect every task, handoff and source.</p></div><div class="heading-actions"><button class="icon-button" data-modal="help" title="Presenter guide">?</button></div></div>
+
+        <div class="agent-bar"><div class="agent-tabs" id="agentTabs" role="tablist" aria-label="Agent status"></div><button class="agent-reset" id="resetButton" title="Reset prices to prior close and archive the current case"><span>↺</span>Reset &amp; close</button></div>
+
+        <div class="control-main-grid">
+          <div class="card pad"><div class="card-header"><div><span class="overline">PRESENTER · EVENT INJECTION</span><h2>Replay a market event</h2></div><span class="small-outline">Trigger engine evaluates rules</span></div>
+            <div class="preset-list" id="presetList">
+              <label class="scenario-choice selected"><input type="radio" name="preset" value="selloff" checked/><span class="scenario-icon amber">↘</span><span class="scenario-text"><strong>Tech selloff — unrealized P&amp;L −30%</strong><small>NVTK −11%, QSMC −9%, benchmark −1.5%. Fires the P&amp;L-drop and price rules.</small></span><span class="radio-circle"></span></label>
+              <label class="scenario-choice"><input type="radio" name="preset" value="spike"/><span class="scenario-icon blue">↗</span><span class="scenario-text"><strong>NVTK +8% — weight limit breach</strong><small>Benchmark +1%. Fires the price and position-limit rules.</small></span><span class="radio-circle"></span></label>
+              <label class="scenario-choice"><input type="radio" name="preset" value="custom"/><span class="scenario-icon violet">✎</span><span class="scenario-text"><strong>Custom single-stock move</strong><small>Choose a holding and returns below.</small></span><span class="radio-circle"></span></label>
+            </div>
+            <div class="field-grid custom-fields is-hidden" id="customFields">
+              <label class="field field-wide"><span>Holding</span><select id="customTicker"></select></label>
+              <label class="field"><span>Stock return</span><div class="input-unit"><input id="customReturn" type="number" step="0.5" value="-7"/><span>%</span></div></label>
+              <label class="field"><span>Benchmark return</span><div class="input-unit"><input id="customBench" type="number" step="0.5" value="-0.5"/><span>%</span></div></label>
+            </div>
+            <div class="field-grid" style="margin-top:12px">
+              <label class="field"><span>First-pass evidence branch</span><select id="initialSignal"><option value="sector">Inconclusive → sector found on replan</option><option value="company">Verified company disclosure</option><option value="unclear">No confirmed catalyst</option></select></label>
+              <label class="field"><span>Transaction cost</span><div class="input-unit"><input id="feeBps" type="number" step="1" value="10"/><span>bps</span></div></label>
+            </div>
+            <div class="inject-actions"><button class="button button-primary" id="triggerButton">Inject event →</button></div>
+            <p class="simulation-footnote">Rules: price move ≥ ±5% or ±5 pp vs benchmark · position or sector above limit · unrealized P&amp;L down ≥ 30% vs prior close.</p>
+          </div>
+          <div class="card pad"><div class="card-header"><div><span class="overline">DATA CONNECTIONS</span><h2>Sources and feed mode</h2></div><span class="small-outline">Presenter only</span></div>
+            <div id="connList" class="conn-list"></div>
+            <p class="simulation-footnote">REPLAY = timestamped local snapshot replayed by the backend; no live external calls are made in this build. Evidence after the event cutoff is never admitted.</p>
+          </div>
+        </div>
+
+        <div id="controlEmpty" class="card empty-control" style="margin-top:15px"><span class="large-abstract-icon">⟡</span><h2>No investigation is active</h2><p>Inject an event above. If a monitoring rule fires, the Orchestrator receives the event and the analyst dashboard shows the alert.</p></div>
+        <div id="controlLive" class="is-hidden" style="margin-top:15px">
+          <div class="control-topline"><div><span class="mono-kicker" id="controlCaseId">—</span><h2 id="controlHeadline">—</h2><p id="controlSubtitle">—</p></div><div class="loop-counter" id="loopCounter">RESEARCH PASSES <b>0 / 3</b></div></div>
+          <div class="card flow-card">
+            <div class="card-header"><div><span class="overline">AGENT INTERACTIONS · LIVE</span><h2>Who is talking to whom</h2></div><span class="small-outline" id="flowCount">0 messages</span></div>
+            <p class="flow-intro">Every message goes through the Orchestrator. Workers never talk to each other directly, and no agent can place a trade. Click a row to inspect its payload.</p>
+            <div class="hitl" id="hitlStrip"></div>
+            <div class="flow" id="flow"><div class="flow-head" id="flowHead"></div><div class="flow-body" id="flowBody"></div></div>
+          </div>
+          <div class="evidence-row">
+          <div class="card decisions-card"><div class="card-header"><div><span class="overline">PRESENTER · EVIDENCE BRANCH</span><h2>Change what research finds</h2></div></div><p>Alters the backend's subsequent tasks, gate decisions and report language.</p>
+            <div id="injectionControls" class="injection-controls"><button class="inject-choice" data-signal="sector"><span class="inject-icon purple">⌁</span><span><b>Sector evidence</b><small>Corroborating industry signals</small></span></button><button class="inject-choice" data-signal="unclear"><span class="inject-icon gold">?</span><span><b>Insufficient evidence</b><small>No reliable catalyst found</small></span></button><button class="inject-choice" data-signal="company"><span class="inject-icon azure">▣</span><span><b>Company disclosure</b><small>Only before first pass</small></span></button></div><div id="injectionHelper" class="injection-helper"></div>
+            <div class="decision-separator"></div><div class="decision-flag"><span class="overline">EVIDENCE QUALITY GATE</span><div id="gateDetails"></div></div>
+          </div></div>
+          <div class="ledger-row"><div class="card evidence-card"><div class="card-header"><div><span class="overline">EVIDENCE LEDGER</span><h2>Point-in-time sources</h2></div><span class="small-outline" id="cutoffPill">Cutoff —</span></div><div id="evidenceLedger"></div></div></div>
+          <div class="control-bottom-grid single"><div class="card inspector-card"><div class="card-header"><div><span class="overline">MESSAGE INSPECTOR</span><h2>Agent-to-agent contract</h2></div><button class="copy-button" id="copyMessage">Copy JSON</button></div><div class="inspector-meta" id="messageMeta"></div><pre id="messageInspector" class="message-code">Select a task to inspect its structured payload.</pre></div></div>
+          <div class="control-bottom-grid single"><div class="card log-card"><div class="card-header"><div><span class="overline">EXECUTION LOG</span><h2>Activity & decisions</h2></div><span class="small-outline" id="logCount">0 actions</span></div><div class="log-filter-group"><button class="filter active" data-agent-filter="all">All</button><button class="filter" data-agent-filter="orchestrator">Orchestrator</button><button class="filter" data-agent-filter="research">Research</button><button class="filter" data-agent-filter="analysis">Analysis</button><button class="filter" data-agent-filter="portfolio">Portfolio</button></div><div id="executionLog" class="execution-log"></div></div></div>
+        </div>
+      </section>
+    </main>
+
+    <div class="runbar is-hidden" id="runBar"><div class="runbar-state"><div class="runbar-icon">▶</div><div><strong id="runbarTitle">No open case</strong><span id="runbarSubtitle">Inject an event to start</span></div></div><div class="runbar-controls"><span class="runbar-stage" id="runbarStage">—</span><button class="button button-ghost button-small" id="autoplayButton" disabled>▷ Auto-run</button><button class="button button-primary button-small" id="advanceButton" disabled>Next action →</button></div></div>
+  </div>
+</div>
+
+<!-- Holding detail drawer -->
+<div class="drawer-backdrop is-hidden" id="drawerBackdrop"><aside class="drawer card" id="drawer" role="dialog" aria-modal="true" aria-label="Holding detail"><button class="modal-close" data-close-drawer aria-label="Close">×</button><div id="drawerBody"></div></aside></div>
+
+<!-- One-page report -->
+<div class="modal-backdrop src-backdrop is-hidden" id="srcBackdrop"><div class="src-card card" role="dialog" aria-modal="true" aria-label="Source record"><button class="modal-close" data-close-src aria-label="Close">×</button><div id="srcBody"></div></div></div>
+<div class="modal-backdrop is-hidden" id="reportBackdrop"><div class="report card" role="dialog" aria-modal="true" aria-label="One-page advisory report"><button class="modal-close no-print" data-close-report aria-label="Close">×</button><div id="reportBody"></div></div></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal-backdrop is-hidden" id="modalBackdrop"><div class="modal card" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="modalClose" aria-label="Close">×</button><div class="overline">PRESENTER GUIDE</div><h2 id="modalTitle">Running the walkthrough</h2><p>The analyst views behave like the production product. This control room is where you drive the run. Market data, filings and agent reasoning in this build are a deterministic local replay; that is disclosed in the data connections panel and evidence ledger here.</p><div class="modal-guide"><div><b>1 · Show the dashboard</b><span>Start on the Portfolio dashboard: NAV, P&amp;L, returns, allocation and limits.</span></div><div><b>2 · Inject an event</b><span>Pick a preset here. The trigger engine checks the rules and the dashboard shows the alert.</span></div><div><b>3 · Step the agents</b><span>Use Next action / Auto-run below. From any analyst view: press N to advance, A to toggle auto-run.</span></div><div><b>4 · Open the report</b><span>On the Investigation page, open the one-page report and record a reviewer decision. No trade is executed.</span></div></div><button class="button button-primary" id="modalOkay">Got it →</button></div></div>
+<script src="/app.js" defer></script>
+</body>
+</html>
